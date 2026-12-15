@@ -1,0 +1,15 @@
+# Keep local data out of commits. Only project source and documentation are public.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/LICENSE
+!/Check_CPU.cmd
+!/Kromoss_Trainer.cmd
+!/dataset.py
+!/kohya_backend.py
+!/manual_check.py
+!/settings.py
+!/studio.py
+!/tables.py
+!/trainer.py
