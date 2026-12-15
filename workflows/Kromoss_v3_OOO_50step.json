@@ -1,0 +1,598 @@
+{
+  "id": "857de2b7-ef6c-41f3-9d70-e5cacfa72622",
+  "revision": 0,
+  "last_node_id": 12,
+  "last_link_id": 11,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UNETLoader",
+      "pos": [
+        40,
+        90
+      ],
+      "size": [
+        402,
+        100
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        }
+      ],
+      "title": "Kromoss v3  /  OPD-priming  •  BF16",
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "kromoss_bf16_OPD-priming.safetensors",
+        "default"
+      ],
+      "color": "#253955",
+      "bgcolor": "#19293c"
+    },
+    {
+      "id": 2,
+      "type": "CLIPLoader",
+      "pos": [
+        40,
+        270
+      ],
+      "size": [
+        402,
+        130
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            2,
+            3
+          ],
+          "slot_index": 0
+        }
+      ],
+      "title": "Text encoder  /  Qwen3.5-9B  •  MOSS-Image",
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen3.5_9b_int8_convrot.safetensors",
+        "moss_image",
+        "default"
+      ],
+      "color": "#253955",
+      "bgcolor": "#19293c"
+    },
+    {
+      "id": 3,
+      "type": "VAELoader",
+      "pos": [
+        1100,
+        90
+      ],
+      "size": [
+        345,
+        84
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            9
+          ],
+          "slot_index": 0
+        }
+      ],
+      "title": "VAE  /  FLUX.2 Small",
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "flux2-vae_small.safetensors"
+      ],
+      "color": "#253955",
+      "bgcolor": "#19293c"
+    },
+    {
+      "id": 4,
+      "type": "EmptyFlux2LatentImage",
+      "pos": [
+        510,
+        994
+      ],
+      "size": [
+        510,
+        124
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            7
+          ],
+          "slot_index": 0
+        }
+      ],
+      "title": "画像サイズ  /  Image size  •  1024 × 1024",
+      "properties": {
+        "Node name for S&R": "EmptyFlux2LatentImage"
+      },
+      "widgets_values": [
+        1024,
+        1024,
+        1
+      ],
+      "color": "#453658",
+      "bgcolor": "#2a223b"
+    },
+    {
+      "id": 5,
+      "type": "SkipLayerGuidanceDiTSimple",
+      "pos": [
+        510,
+        90
+      ],
+      "size": [
+        510,
+        150
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            4
+          ],
+          "slot_index": 0
+        }
+      ],
+      "title": "SLG  /  Skip layer 22  •  negative",
+      "properties": {
+        "Node name for S&R": "SkipLayerGuidanceDiTSimple"
+      },
+      "widgets_values": [
+        "",
+        "22",
+        0,
+        1
+      ],
+      "color": "#253955",
+      "bgcolor": "#19293c"
+    },
+    {
+      "id": 6,
+      "type": "KromossArtistTextEncode",
+      "pos": [
+        510,
+        315
+      ],
+      "size": [
+        510,
+        405
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "links": [
+            5
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "resolved_artists",
+          "type": "STRING",
+          "links": [
+            11
+          ],
+          "slot_index": 1
+        }
+      ],
+      "title": "上段  Prompt    /    下段  Artist  @ooo",
+      "properties": {
+        "Node name for S&R": "KromossArtistTextEncode"
+      },
+      "widgets_values": [
+        "A Japanese anime illustration of an adult lighthouse keeper in a navy coat and a red scarf, holding a brass lantern on a windswept cliff at blue hour. Her short dark hair blows to the left. A white lighthouse and a distant fishing boat appear beyond her shoulder. Warm light on her face, deep turquoise waves, fine ink lines and soft painted shadows.",
+        "@ooo",
+        "OOO-s020000.safetensors",
+        "concat",
+        1,
+        "warn_and_skip",
+        "linear",
+        0,
+        0,
+        true
+      ],
+      "color": "#194e45",
+      "bgcolor": "#12352e"
+    },
+    {
+      "id": 7,
+      "type": "CLIPTextEncode",
+      "pos": [
+        510,
+        790
+      ],
+      "size": [
+        510,
+        118
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            6
+          ],
+          "slot_index": 0
+        }
+      ],
+      "title": "ネガティブ  /  Negative",
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "watermark, signature, text, logo"
+      ],
+      "color": "#58333c",
+      "bgcolor": "#38252e"
+    },
+    {
+      "id": 8,
+      "type": "KSampler",
+      "pos": [
+        1100,
+        315
+      ],
+      "size": [
+        345,
+        345
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 4
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 5
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 6
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            8
+          ],
+          "slot_index": 0
+        }
+      ],
+      "title": "KSampler  /  50 steps  •  CFG 3",
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        42,
+        "fixed",
+        50,
+        3,
+        "euler",
+        "sgm_uniform",
+        1
+      ],
+      "color": "#574527",
+      "bgcolor": "#392d20"
+    },
+    {
+      "id": 9,
+      "type": "VAEDecode",
+      "pos": [
+        1520,
+        315
+      ],
+      "size": [
+        210,
+        74
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 8
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            10
+          ],
+          "slot_index": 0
+        }
+      ],
+      "title": "VAE デコード  /  Decode",
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": [],
+      "color": "#244656",
+      "bgcolor": "#17313c"
+    },
+    {
+      "id": 10,
+      "type": "SaveImage",
+      "pos": [
+        1790,
+        315
+      ],
+      "size": [
+        490,
+        595
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 10
+        }
+      ],
+      "outputs": [],
+      "title": "保存先  /  output → Kromoss",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "Kromoss/Kromoss_v3_OOO_50step"
+      ],
+      "color": "#244656",
+      "bgcolor": "#17313c"
+    },
+    {
+      "id": 11,
+      "type": "PreviewAny",
+      "pos": [
+        1100,
+        790
+      ],
+      "size": [
+        345,
+        118
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "title": "認識された絵柄  /  Resolved artists",
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "color": "#194e45",
+      "bgcolor": "#12352e"
+    },
+    {
+      "id": 12,
+      "type": "Note",
+      "pos": [
+        40,
+        480
+      ],
+      "size": [
+        402,
+        510
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Kromoss v3  /  @ooo  •  50 steps",
+      "properties": {},
+      "widgets_values": [
+        "01   OOO-s020000.safetensors\n       → ComfyUI/models/embeddings/\n\n02   緑のノードの上段にプロンプトを入力。\n       下段は @ooo、強度は 1.0 です。\n       下段を空にすると絵柄を外せます。\n       比較するときは seed 42 を固定します。\n\n03   50 steps / CFG 3 / DMD LoRA は不要です。\n\nTop field = prompt. Lower field = artist.\nSelect OOO-s020000.safetensors and use @ooo.\nKeep seed 42 fixed. Clear the artist field for OFF.\nNo acceleration LoRA required.\n\n自作の絵柄を使う場合 / Your own style\n絵柄ファイルと下段の名前を両方変更します。\nChange both the table and the @name."
+      ],
+      "color": "#37495c",
+      "bgcolor": "#1e2b39"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      5,
+      0,
+      "MODEL"
+    ],
+    [
+      2,
+      2,
+      0,
+      6,
+      0,
+      "CLIP"
+    ],
+    [
+      3,
+      2,
+      0,
+      7,
+      0,
+      "CLIP"
+    ],
+    [
+      4,
+      5,
+      0,
+      8,
+      0,
+      "MODEL"
+    ],
+    [
+      5,
+      6,
+      0,
+      8,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      6,
+      7,
+      0,
+      8,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      7,
+      4,
+      0,
+      8,
+      3,
+      "LATENT"
+    ],
+    [
+      8,
+      8,
+      0,
+      9,
+      0,
+      "LATENT"
+    ],
+    [
+      9,
+      3,
+      0,
+      9,
+      1,
+      "VAE"
+    ],
+    [
+      10,
+      9,
+      0,
+      10,
+      0,
+      "IMAGE"
+    ],
+    [
+      11,
+      6,
+      1,
+      11,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.61,
+      "offset": [
+        20,
+        18
+      ]
+    }
+  },
+  "version": 0.4
+}

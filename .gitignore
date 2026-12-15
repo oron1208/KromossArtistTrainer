@@ -1,4 +1,4 @@
-# Keep local data out of commits. Only project source and documentation are public.
+# Keep local data out of commits. List each distributable file explicitly.
 /*
 !/.gitignore
 !/.gitattributes
@@ -8,6 +8,11 @@
 !/start.bat
 !/update.bat
 !/kat_setup.py
+!/workflows/
+/workflows/*
+!/workflows/README.md
+!/workflows/Kromoss_v3_OOO_50step.json
+!/workflows/Kromoss_v3_OOO_8step.json
 !/docs/
 /docs/*
 !/docs/images/

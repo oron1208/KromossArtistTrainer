@@ -8,7 +8,9 @@ Train a style on your own artwork and call it by name in ComfyUI, for example `@
 
 Special thanks to **kohya and everyone who contributes to [sd-scripts](https://github.com/kohya-ss/sd-scripts)**. Their work on MOSS-Image makes this trainer possible. We use [v0.13.1](https://github.com/kohya-ss/sd-scripts/tree/v0.13.1) to load the MOSS model, encode captions with Qwen, process images with the VAE and sample previews. This project independently implements the desktop interface and the training loop for artist embeddings.
 
-[Try the sample](#try-ooo-without-training) · [Install](#install-on-windows) · [Prepare the models](#get-the-model-files) · [First run](#try-two-updates) · [Export](#use-your-style-in-comfyui) · [Troubleshooting](#troubleshooting) · [Advanced setup](#advanced-setup)
+This project was inspired by [Clybius's post on X](https://x.com/Clybius/status/2132329883338699249) about training multiple styles on MOSS-Image with [Lode's embedding method](https://huggingface.co/lodestones/kromoss-artist-embeddings). Thank you both for sharing your work.
+
+[Try the sample](#try-ooo-without-training) · [ComfyUI workflows](workflows/README.md#english) · [Install](#install-on-windows) · [Prepare the models](#get-the-model-files) · [First run](#try-two-updates) · [Export](#use-your-style-in-comfyui) · [Troubleshooting](#troubleshooting) · [Advanced setup](#advanced-setup)
 
 ## `@ooo` examples
 
@@ -37,10 +39,17 @@ The small preview in the monitor was generated at update 7,054. The comparison a
 
 If you already run Kromoss v3 in ComfyUI, you can try the sample without installing the trainer or an extra artist LoRA. See the [sample notes](samples/README.md) for the license and SHA-256 digest.
 
+| ComfyUI workflow | When to use it |
+| --- | --- |
+| [50-step JSON](workflows/Kromoss_v3_OOO_50step.json) | **Start here.** Uses the lighthouse example settings without an acceleration LoRA. |
+| [8-step JSON](workflows/Kromoss_v3_OOO_8step.json) | Faster generation with the separate DMD LoRA 46000. |
+
+See [required files and loading instructions](workflows/README.md#english). Both workflows select `flux2-vae_small.safetensors` for generation. The trainer uses a different default VAE filename.
+
 1. Save `OOO-s020000.safetensors` in `ComfyUI/models/embeddings/`.
 2. If the artist nodes are missing, download `kromoss_artist_embeddings.zip` from [Kromoss Artist Embeddings](https://huggingface.co/lodestones/kromoss-artist-embeddings/tree/main). Extract it under `ComfyUI/custom_nodes/`. Check that `ComfyUI/custom_nodes/kromoss_artist_embeddings/__init__.py` exists without an extra folder level.
-3. Restart ComfyUI and reload the workflow. Use **CLIP Text Encode (Kromoss Artists)** for the positive prompt and select `OOO-s020000.safetensors` in the node.
-4. Generate once with the lower artist field empty. Enter `@ooo` at strength `1.0` and generate again. Keep the prompt, seed and other settings fixed to see what the style changes.
+3. Restart ComfyUI and refresh the browser. Drag the 50-step JSON from the ZIP's `workflows` folder onto the canvas. In the green **CLIP Text Encode (Kromoss Artists)** node, check `OOO-s020000.safetensors`, `@ooo` and strength `1.0`, then run the workflow.
+4. Check that **Resolved artists** shows `@ooo`. Clear only the lower artist field and keep the seed fixed for an OFF comparison. Edit the upper field to change the scene.
 
 ## Install on Windows
 
@@ -149,7 +158,7 @@ Install the [Kromoss Artist Embeddings custom nodes](https://huggingface.co/lode
 1. After training stops, click **保存した絵柄を確認 (View saved styles)** in the monitor. To use an earlier snapshot, open **05 絵柄テーブル (Artist table)** and click **参照 (Browse)**. Choose a numbered table such as `my_artists-s000200.safetensors`. Reserve `state.safetensors` for resuming training.
 2. For your styles alone, click **単独で書き出す… (Export standalone)**. To combine styles, select **既存テーブル (Existing table)** and click **結合して書き出す… (Merge and export)** directly. Tick **同名の絵柄は新しい方を採用 (Use new styles for matching names)** only to replace matching rows in the merged result.
 3. Save under a new filename in `ComfyUI/models/embeddings`. Both source tables stay intact. Select a style and use **@名をコピー (Copy @name)** to copy its tag.
-4. Refresh ComfyUI's file list. In your Kromoss v3 workflow, use **CLIP Text Encode (Kromoss Artists)** for the positive prompt. Select the exported file and enter `@my_style` in the lower artist field.
+4. Refresh ComfyUI's file list and open an [included workflow](workflows/README.md#english). In the green **CLIP Text Encode (Kromoss Artists)** node, select the exported file and replace `@ooo` with your own tag, such as `@my_style`.
 5. Keep the seed, prompt and generation settings fixed. Compare a blank artist field with `@my_style` at strength `1.0`. Try different subjects and compare several saved updates before choosing your favorite.
 
 ![Artist table panel with name search, standalone export and merge options](docs/images/export.svg)

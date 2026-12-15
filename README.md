@@ -4,13 +4,15 @@
 
 自分の絵柄を学習して、ComfyUI で `@my_style` のように名前で呼び出せる Windows 用ツールです。1 フォルダにつき 1 絵柄を学習し、あとから複数の絵柄を 1 ファイルにまとめられます。Kromoss v3、Qwen3.5、VAE の重みは固定し、絵柄ごとに 4,096 個の数値だけを更新します。
 
-[サンプルを試す](#学習せずにサンプルを試す) · [Windows に導入](#windows-に導入する) · [モデルの準備](#モデルを選ぶ) · [初めての学習](#まずは画像数枚で試す) · [書き出し](#comfyui-に追加) · [困ったとき](#困ったとき)
+[サンプルを試す](#学習せずにサンプルを試す) · [ComfyUI ワークフロー](workflows/README.md) · [Windows に導入](#windows-に導入する) · [モデルの準備](#モデルを選ぶ) · [初めての学習](#まずは画像数枚で試す) · [書き出し](#comfyui-に追加) · [困ったとき](#困ったとき)
 
 **kohya_ss の WebUI は不要です。** 学習に必要な [kohya-ss/sd-scripts v0.13.1](https://github.com/kohya-ss/sd-scripts/tree/v0.13.1) は `install.bat` でセットアップできます。GUI と絵柄ベクトルの学習処理はこのプロジェクトで実装しています。
 
 > **kohya さんと sd-scripts の開発に参加されている皆さんへ**
 >
 > MOSS-Image のモデル読み込み、Qwen による説明文の処理、VAE による画像の変換、プレビュー生成に [sd-scripts](https://github.com/kohya-ss/sd-scripts) を活用しています。これらの仕組みを公開し、開発を続けてくださっているおかげで、絵柄を学習するツールを作ることができました。ありがとうございます。
+
+[Clybius さんの X 投稿](https://x.com/Clybius/status/2132329883338699249) で、[Lode さんの埋め込みベクトル方式](https://huggingface.co/lodestones/kromoss-artist-embeddings) を使って MOSS-Image で複数の絵柄を学習できると知ったことが、開発のきっかけです。情報を共有してくださったお二人に感謝します。
 
 開発中の独立したプロジェクトです。配布版を新規インストールした環境で、学習完了から ComfyUI での生成までの一連の動作は未検証です。
 
@@ -41,10 +43,17 @@
 
 **[OOO-s020000.safetensors をダウンロード](https://github.com/oron1208/KromossArtistTrainer/raw/refs/heads/main/samples/OOO-s020000.safetensors)**　16,968 バイト · [サンプルの詳細](samples/README.md)
 
+| ComfyUI ワークフロー | 使い分け |
+| --- | --- |
+| [50 ステップ版 JSON](workflows/Kromoss_v3_OOO_50step.json) | **初めての方はこちら。** 灯台の作例の設定で、高速化 LoRA は不要です。 |
+| [8 ステップ版 JSON](workflows/Kromoss_v3_OOO_8step.json) | 高速生成用。別途 DMD LoRA 46000 が必要です。 |
+
+[必要なモデルと配置先・JSON の開き方](workflows/README.md) をまとめました。どちらの生成用ワークフローも `flux2-vae_small.safetensors` を選択しています。学習用 VAE の初期値とはファイル名が異なります。
+
 1. ZIP を展開した方は `samples` 内の同じファイルを使えます。`ComfyUI/models/embeddings/` に置きます。
 2. 専用ノードがない場合は [Kromoss Artist Embeddings](https://huggingface.co/lodestones/kromoss-artist-embeddings/tree/main) から `kromoss_artist_embeddings.zip` を取得して `ComfyUI/custom_nodes/` に展開します。`custom_nodes/kromoss_artist_embeddings/__init__.py` があることを確認し、ComfyUI を再起動してブラウザを再読み込みします。
-3. Kromoss v3 のワークフローで、正のプロンプトに **CLIP Text Encode (Kromoss Artists)** を使います。絵柄ファイルに `OOO-s020000.safetensors` を選びます。
-4. 上段に好きなプロンプトを入力します。下段を空にして 1 枚生成し、シードと他の設定を固定したまま、下段に **`@ooo`** と入れて強度 `1.0` で再生成します。ファイル名は大文字の `OOO`、登録名は小文字の `ooo` です。
+3. ZIP の `workflows` フォルダから 50 ステップ版の JSON を ComfyUI のキャンバスにドラッグします。緑の **CLIP Text Encode (Kromoss Artists)** で `OOO-s020000.safetensors`、下段の **`@ooo`**、強度 `1.0` を確認して実行します。
+4. 「認識された絵柄」に `@ooo` が表示されます。シードを固定して下段だけ空にすると OFF と比較できます。上段は描きたい内容を入力する欄です。
 
 サンプルは作者が 578 枚、解像度の目安 512、20,000 回の更新で学習した 1 絵柄です。学習画像や再開用の状態は含みません。
 
@@ -158,7 +167,7 @@ runs/my_artists-日時-ID/
 1. 学習モニターの「保存した絵柄を確認」から最新の絵柄テーブルを開きます。過去の保存分も「絵柄テーブル」の「参照」から選べます。
 2. 自分の分だけなら「単独で書き出す…」で ComfyUI/models/embeddings に新規保存します。state.safetensors は再開用です。
 3. 既存の候補と同じ一覧に含める場合は、下段の既存テーブルを確認して「結合して書き出す…」を選びます。先に単独で書き出す必要はありません。元ファイルを保護するため新しい名前が必要です。同名の絵柄を置換する場合も、結合先のファイルだけが変わります。
-4. ComfyUI の一覧を更新し、Kromoss v3 のワークフローの正のプロンプトに CLIP Text Encode (Kromoss Artists) を使います。絵柄ノードで新しいファイルを選択し、下段で @my_style を指定します。候補に出ない場合は一覧の更新後にワークフローを開き直してください。
+4. ComfyUI の一覧を更新し、[同梱ワークフロー](workflows/README.md) を開きます。緑の CLIP Text Encode (Kromoss Artists) で新しいファイルを選択し、下段の `@ooo` を `@my_style` など学習した名前に変更します。候補に出ない場合は一覧の更新後にワークフローを開き直してください。
 5. 同じプロンプト、シード、設定で、絵柄欄が空の場合と強度 1.0 の場合を比べます。違う題材でも絵柄が反映されるか確かめてから保存段階を選びます。
 
 ![絵柄テーブル画面。上段から単独で書き出し、下段で既存テーブルを選んで結合できます](docs/images/export.svg)

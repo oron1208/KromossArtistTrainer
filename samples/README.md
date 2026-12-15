@@ -19,6 +19,10 @@ This standalone style embedding by oron1208 works with Kromoss v3 and the [Kromo
 
 ### ComfyUI
 
+[50 ステップ版 JSON / 50-step workflow](../workflows/Kromoss_v3_OOO_50step.json) · [8 ステップ版 JSON / 8-step workflow](../workflows/Kromoss_v3_OOO_8step.json) · [必要なファイル / Setup](../workflows/README.md)
+
+まずは 50 ステップ版の JSON を ComfyUI にドラッグします。Drag the 50-step JSON onto the canvas to start with the lighthouse prompt. The 8-step version needs the DMD acceleration LoRA.
+
 1. `ComfyUI/models/embeddings/` に保存します。Save the file to this folder.
 2. 正のプロンプトで **CLIP Text Encode (Kromoss Artists)** を使い、`OOO-s020000.safetensors` を選びます。Use this node and file for positive conditioning.
 3. 上段のプロンプトとシードを固定し、下段の空欄と `@ooo`（強度 `1.0`）を比較します。Keep the same prompt and seed. Compare the empty artist field with `@ooo` at strength `1.0`.
