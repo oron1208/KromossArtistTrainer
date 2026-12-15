@@ -4,7 +4,7 @@ cd /d "%~dp0"
 if not defined KAT_PYTHON set "KAT_PYTHON=%~dp0.venv\Scripts\python.exe"
 if not exist "%KAT_PYTHON%" (
     echo Python not found: "%KAT_PYTHON%"
-    echo See README.md for installation or set KAT_PYTHON to your sd-scripts python.exe.
+    echo Run install.bat first, or set KAT_PYTHON to your sd-scripts python.exe.
     pause
     exit /b 1
 )

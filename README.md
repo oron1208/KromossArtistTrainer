@@ -1,67 +1,104 @@
 # Kromoss Artist Trainer
 
-Train one 4,096-dimensional style embedding per folder for Kromoss v3. Export individual or merged safetensors for ComfyUI. Experimental Windows GUI in Japanese, with a command-line interface.
+**日本語** · [English guide](README.en.md)
 
-自分の作品をフォルダごとに学習し、ComfyUI で @my_style のように名前で呼び出せる絵柄テーブルを作ります。Kromoss v3 の DiT、Qwen3.5、VAE は固定し、1 絵柄につき 4,096 個の数値を更新します。学習済みの絵柄をあとから結合することもできます。
+自分の絵柄を学習して、ComfyUI で `@my_style` のように名前で呼び出せる Windows 用ツールです。1 フォルダにつき 1 絵柄を学習し、あとから複数の絵柄を 1 ファイルにまとめられます。Kromoss v3、Qwen3.5、VAE の重みは固定し、絵柄ごとに 4,096 個の数値だけを更新します。
 
-**開発中の独立プロジェクトです。** 公開版は実機での学習完走と ComfyUI での生成結果が未検証です。最初は数枚で動作を確認してください。モデル、データセット、学習済みベクトルは同梱していません。
+[サンプルを試す](#学習せずにサンプルを試す) · [Windows に導入](#windows-に導入する) · [モデルの準備](#モデルを選ぶ) · [初めての学習](#まずは画像数枚で試す) · [書き出し](#comfyui-に追加) · [困ったとき](#困ったとき)
 
-## Windows での準備
+**kohya_ss の WebUI は不要です。** 学習に必要な [kohya-ss/sd-scripts v0.13.1](https://github.com/kohya-ss/sd-scripts/tree/v0.13.1) は `install.bat` でセットアップできます。GUI と絵柄ベクトルの学習処理はこのプロジェクトで実装しています。
 
-Git、Tcl/Tk を含む 64 ビット版 Python 3.11、BF16 対応の NVIDIA GPU が必要です。PowerShell でこのリポジトリのフォルダを開きます。下記は [PyTorch の配布例](https://pytorch.org/get-started/previous-versions/#v2110) の CUDA 12.8 版を使う手順です。ドライバーに合う版を選んでください。
+> **kohya さんと sd-scripts の開発に参加されている皆さんへ**
+>
+> MOSS-Image のモデル読み込み、Qwen による説明文の処理、VAE による画像の変換、プレビュー生成に [sd-scripts](https://github.com/kohya-ss/sd-scripts) を活用しています。これらの仕組みを公開し、開発を続けてくださっているおかげで、絵柄を学習するツールを作ることができました。ありがとうございます。
 
-~~~powershell
-git clone --depth 1 --branch v0.13.1 https://github.com/kohya-ss/sd-scripts.git sd-scripts
-py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
-Push-Location .\sd-scripts
-..\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Pop-Location
-.\.venv\Scripts\python.exe -m pip install Pillow
-~~~
+開発中の独立したプロジェクトです。配布版を新規インストールした環境で、学習完了から ComfyUI での生成までの一連の動作は未検証です。
 
-sd-scripts の requirements.txt はカレントディレクトリをインストール対象に含むため、上の例では sd-scripts の中で実行しています。既に [sd-scripts v0.13.1](https://github.com/kohya-ss/sd-scripts/tree/v0.13.1) の MOSS 環境がある場合は、その Python とソースを下記の環境変数で指定できます。
+## `@ooo` の生成例
 
-## 重みとトークナイザー
+| OFF · 絵柄なし | ON · `@ooo` |
+| :---: | :---: |
+| [![灯台とランタン、OOO なし](samples/images/lighthouse-off.png)](samples/images/lighthouse-off.png) | [![灯台とランタン、OOO あり](samples/images/lighthouse-on.png)](samples/images/lighthouse-on.png) |
+| [![リボンの少女、OOO なし](samples/images/ribbon-off.png)](samples/images/ribbon-off.png) | [![リボンの少女、OOO あり](samples/images/ribbon-on.png)](samples/images/ribbon-on.png) |
 
-「モデル」画面ですでに持っているファイルを選べます。初期値はこのリポジトリと同じ親フォルダにある ComfyUI の models を参照します。
+各行の左右でプロンプトとシードを揃えています。画像をクリックすると原寸で開けます。[比較時の設定と絵柄ファイルの違い](samples/README.md#comparison) も確認できます。
 
-| 項目 | 配布元とファイル | ComfyUI 内のフォルダ |
+### RTX 5090 での学習例
+
+| 学習画像 | 解像度の目安 | 更新回数 | 完了時の速度 | ピークメモリ |
+| --- | --- | --- | --- | --- |
+| 578 枚・1 絵柄 | 512 | 20,000 回 | **2.91 枚/秒** | **10.1 GiB** |
+
+作者の環境で同時処理 1 枚、勾配チェックポイントをオンにしたときの記録です。速度は完了直前の移動平均で、初回キャッシュの作成時間は含みません。画面の「最大 VRAM」はこの学習プロセスで PyTorch が割り当てたテンソルのピークです。ドライバーや他のアプリもメモリを使用するため、必要な GPU 容量には余裕を見てください。
+
+![RTX 5090 で OOO の学習が 20,000 回まで完了した画面。Loss 0.40910、2.91 枚/秒、最大 VRAM 表示 10.1 GB](docs/images/monitor.png)
+
+画面右の小さなプレビューは 7,054 回時点のものです。上の比較画像には 20,000 回時点の重みを使っています。
+
+## 学習せずにサンプルを試す
+
+すでに ComfyUI で Kromoss v3 を使える方は、トレーナーをインストールせずに試せます。追加の絵柄 LoRA や公式の絵柄テーブルも不要です。
+
+**[OOO-s020000.safetensors をダウンロード](https://github.com/oron1208/KromossArtistTrainer/raw/refs/heads/main/samples/OOO-s020000.safetensors)**　16,968 バイト · [サンプルの詳細](samples/README.md)
+
+1. ZIP を展開した方は `samples` 内の同じファイルを使えます。`ComfyUI/models/embeddings/` に置きます。
+2. 専用ノードがない場合は [Kromoss Artist Embeddings](https://huggingface.co/lodestones/kromoss-artist-embeddings/tree/main) から `kromoss_artist_embeddings.zip` を取得して `ComfyUI/custom_nodes/` に展開します。`custom_nodes/kromoss_artist_embeddings/__init__.py` があることを確認し、ComfyUI を再起動してブラウザを再読み込みします。
+3. Kromoss v3 のワークフローで、正のプロンプトに **CLIP Text Encode (Kromoss Artists)** を使います。絵柄ファイルに `OOO-s020000.safetensors` を選びます。
+4. 上段に好きなプロンプトを入力します。下段を空にして 1 枚生成し、シードと他の設定を固定したまま、下段に **`@ooo`** と入れて強度 `1.0` で再生成します。ファイル名は大文字の `OOO`、登録名は小文字の `ooo` です。
+
+サンプルは作者が 578 枚、解像度の目安 512、20,000 回の更新で学習した 1 絵柄です。学習画像や再開用の状態は含みません。
+
+## Windows に導入する
+
+### 1. 最初に用意するもの
+
+- **Windows 64 ビットと NVIDIA GPU**。学習にはネイティブ BF16 対応 GPU と、[PyTorch の CUDA 12.8 版](https://pytorch.org/get-started/previous-versions/#v2110) に対応するドライバーを使います。
+- **[Git for Windows](https://gitforwindows.org/)**。ZIP 版でも sd-scripts の取得に使います。
+- **[Python 3.11 の Windows installer (64-bit)](https://www.python.org/downloads/release/python-3119/)**。インストール時に「Tcl/Tk and IDLE」を含め、Python Launcher（`py`）を入れるか「Add python.exe to PATH」にチェックします。
+
+### 2. ZIP を展開して起動する
+
+1. **[本体の ZIP をダウンロード](https://github.com/oron1208/KromossArtistTrainer/archive/refs/heads/main.zip)** して、右クリック →「すべて展開」を選びます。ZIP の中から直接起動しないでください。
+2. `install.bat` が入っているフォルダを、書き込みできる場所に置きます。例は `D:\AI\KAT` です。インストール後はフォルダを移動しないでください。
+3. **`install.bat` をダブルクリック**します。初回は数 GB のダウンロードがあるので、黒い画面を閉じずに `Setup complete` が出るまで待ちます。
+4. **`start.bat` をダブルクリック**すると日本語の画面が開きます。次回からはこれだけで起動できます。
+
+| ファイル | 使うタイミング | 処理内容 |
 | --- | --- | --- |
-| DiT | [Kromoss v3 BF16](https://huggingface.co/lodestones/Kromoss/tree/main/diffusion_models) の kromoss_bf16_OPD-priming.safetensors | models/diffusion_models |
-| Qwen3.5 | [qwen3.5_9b_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MOSS-Image/blob/main/text_encoders/qwen3.5_9b_int8_convrot.safetensors) | models/text_encoders |
-| VAE | [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/MOSS-Image/blob/main/vae/flux2-vae.safetensors) | models/vae |
+| `install.bat` | 初回、依存パッケージの変更時 | 専用の `.venv` と `sd-scripts`、PyTorch、Pillow などを用意します。トークナイザーが見つからなければ Hugging Face から取得します。 |
+| `start.bat` | 通常の起動 | 学習・書き出し用の GUI を開きます。起動だけでは学習は始まりません。 |
+| `update.bat` | 本体の更新 | 学習を終了して GUI を閉じてから実行します。`Y` で更新、`N` でキャンセルします。 |
+| `Check_CPU.cmd` | 任意の動作確認 | 実モデルや GPU を使わず、疑似入力で処理を確認します。 |
 
-Qwen の W4A8 版は対象外です。トークナイザーは [MOSS-Image-Base の tokenizer フォルダ](https://huggingface.co/OpenMOSS-Team/MOSS-Image-Base/tree/main/tokenizer) を使います。既に Hugging Face のキャッシュにある場合は自動検出します。手動で取得する場合は以下を実行します。
+**大きなモデル 3 点と ComfyUI のカスタムノードは別途用意します。** パッケージはトレーナー直下の専用環境に入ります。既存の kohya_ss や ComfyUI の Python 環境をそのまま使いたい場合は、[既存環境を使う場合](#既存環境を使う場合) を参照してください。
 
-~~~powershell
-.\.venv\Scripts\hf.exe download OpenMOSS-Team/MOSS-Image-Base --include "tokenizer/*" --local-dir .\models
-~~~
+## モデルを選ぶ
 
-ComfyUI の設置先を変更する場合は、次の例のパスを自分の環境に合わせ、同じ PowerShell で起動します。ComfyUI の連携には [Kromoss Artist Embeddings のカスタムノード](https://huggingface.co/lodestones/kromoss-artist-embeddings#installation) を別途導入してください。単独で絵柄を学習する場合、公式の絵柄テーブルは任意です。
+左の **「03 モデル」→「参照」** から次の 3 ファイルを選びます。すでに持っているものは再ダウンロード不要です。トレーナーと ComfyUI が同じ親フォルダにある場合、初期値は次の場所です。
 
-~~~powershell
-$env:KAT_COMFYUI = "D:\ComfyUI"
-.\Kromoss_Trainer.cmd
-~~~
-
-| 任意の環境変数 | 内容 | 未指定時 |
+| 項目 | ファイルと配布元 | ComfyUI 内のフォルダ |
 | --- | --- | --- |
-| KAT_COMFYUI | ComfyUI のルート | ../ComfyUI |
-| KAT_PYTHON | 既存の Python 実行ファイル | .venv/Scripts/python.exe |
-| KAT_SD_SCRIPTS | library を含む sd-scripts のルート | ./sd-scripts |
-| KAT_TOKENIZER | tokenizer.json があるフォルダ | ./models/tokenizer または Hugging Face のキャッシュ |
+| DiT | [kromoss_bf16_OPD-priming.safetensors](https://huggingface.co/lodestones/Kromoss/tree/main/diffusion_models) | `models/diffusion_models` |
+| Qwen3.5 | [qwen3.5_9b_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MOSS-Image/blob/main/text_encoders/qwen3.5_9b_int8_convrot.safetensors) | `models/text_encoders` |
+| FLUX.2 VAE | [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/MOSS-Image/blob/main/vae/flux2-vae.safetensors) | `models/vae` |
 
-保存済みの GUI 設定がある場合、モデルのパスは「モデル」画面から初期値に戻せます。CPU 確認は環境変数と初期値を参照します。
+Qwen の W4A8 版には対応していません。`Tokenizer` と `sd-scripts` はフォルダを指定する欄です。通常は自動で入ります。GPU が 1 枚なら「GPU 番号」は `0` のままです。以下の図は操作に必要な部分を抜き出したものです。パスや画像枚数は説明用です。
 
-## 最初の確認
+![モデル画面。上から DiT、Qwen3.5、FLUX.2 VAE のファイルを選び、その下に Tokenizer と sd-scripts のフォルダを指定します](docs/images/models.svg)
 
-1. Check_CPU.cmd で疑似入力の勾配、保存、再開、結合を確認します。sd-scripts と依存パッケージが必要です。ComfyUI ノードがある場合は辞書読み込みとベクトル挿入も確認します。PASS は実行した項目の成功、SKIP は省略した項目を示します。GPU や実モデルは使いません。
-2. Kromoss_Trainer.cmd をダブルクリックします。画像を数枚だけ入れたフォルダを選び、絵柄名に my_style を入力して「一覧を更新」を押します。@my_style と画像枚数を確認します。
-3. 「学習設定」で「動作確認 · 2 回」を選び、512、同時処理 1 枚、GPU 番号を確認します。プレビューも試す場合は、プリセットを選んだ後で「プレビュー間隔」を 2 にします。
-4. 「設定を確認」で画像とパスを確認し、「学習を開始」を押します。初回は全画像と説明文をキャッシュします。2 回のプリセットでも全件が対象です。
-5. 「学習モニター」で Loss が有限値、平均勾配ノルムが 0 より大きいことを確認します。2 回は保存経路の確認用です。絵柄の品質は長めの学習で比較します。
+## まずは画像数枚で試す
+
+1. 自分の作品を数枚だけ入れたフォルダを用意します。「01 データセット」の「画像フォルダ」でそのフォルダを選び、絵柄名を `my_style` にします。名前の先頭に `@` は不要です。
+2. **「一覧を更新」** を押し、`@my_style` と画像枚数が表示されることを確認します。
+
+![データセット画面。画像フォルダ、絵柄名、一覧を更新、画像枚数、出力先の位置](docs/images/dataset.svg)
+
+3. 「02 学習設定」で **「動作確認 · 2 回」** を選びます。解像度は `512`、同時処理は `1` 枚です。最後にプレビューも作る場合はプリセットを選んだ後で「プレビュー間隔」を `2` にします。
+4. **「設定を確認」** で画像とパスを確認します。ここまではモデルを読み込みません。
+5. **「学習を開始」** を押して表示内容を確認します。初回は全画像と説明文をキャッシュします。2 回のプリセットでも全件が対象です。
+6. 「04 学習モニター」で Loss が有限値、平均勾配ノルムが 0 より大きいことを確認します。「出力先を開く」で `my_artists-s000002.safetensors` があれば保存まで進んでいます。2 回は動作確認用です。画風の評価には、改めて「試作 · 1,000 回」などで学習します。
+
+![学習設定画面。2 回の動作確認と、解像度 512、同時処理 1 枚、プレビュー間隔 2 の例](docs/images/training.svg)
 
 ## 画像の置き方
 
@@ -79,13 +116,15 @@ Art/
     011.txt
 ~~~
 
-・PNG、JPEG、WebP、BMP を読みます。直下とサブフォルダに画像を混在させることはできません。下の階層は同じ絵柄に含まれます。リンクやジャンクションは対象外です。
-・説明は画像と同名の UTF-8 テキストに書きます。例「a white cat sitting on a blue chair, side view, morning light」。絵柄の ID はフォルダで管理するので、キャプションに @my_color を付ける必要はありません。空の説明や欠落には共通の説明を使います。
-・同じ人物や同じ背景に偏ると、その題材も絵柄と一緒に出やすくなります。画風を揃えつつ被写体、構図、背景を変えた自分の作品を用意します。
-・空白と下線、大文字と小文字だけが違う絵柄名は避けます。カンマ、@、コロンなどの区切り文字は使えません。
-・縦横比に近い 32 px 刻みのサイズに中央切り抜き・拡大縮小します。4 対 1 より細長い画像は端が大きく切れます。透明な部分は白で合成します。署名や透かしは事前に除いてください。
+- PNG、JPEG、WebP、BMP を読みます。直下とサブフォルダに画像を混在させることはできません。下の階層は同じ絵柄に含まれます。リンクやジャンクションは対象外です。
+- 説明は画像と同名の UTF-8 テキストに書きます。例「a white cat sitting on a blue chair, side view, morning light」。絵柄の ID はフォルダで管理するので、キャプションに @my_color を付ける必要はありません。空の説明や欠落には共通の説明を使います。
+- 同じ人物や同じ背景に偏ると、その題材も絵柄と一緒に出やすくなります。画風を揃えつつ被写体、構図、背景を変えた自分の作品を用意します。
+- 空白と下線、大文字と小文字だけが違う絵柄名は避けます。カンマ、@、コロンなどの区切り文字は使えません。
+- 縦横比に近い 32 px 刻みのサイズに中央切り抜き・拡大縮小します。4 対 1 より細長い画像は端が大きく切れます。透明な部分は白で合成します。署名や透かしは事前に除いてください。
 
 ## 学習の調整
+
+**更新回数を自由に指定する場合** は「02 学習設定」→「学習プラン」→「手動入力…」を開きます。1 絵柄あたり 1 ～ 2,000,000 回を指定できます。例えば 5,000 回なら `5000` と入力して OK を押します。保存間隔とプレビュー間隔は変わりません。キャンセルすると元の回数を保ちます。プリセットと組み合わせる場合は、先にプリセットを選んでから手動入力してください。
 
 最初の試作は 512、1,000 更新、200 更新ごとに保存します。学習率の初期値は 0.05。wsd は序盤から約 90% まで一定、残りで直線的に下げます。constant は固定です。初期化は標準偏差 0.02 の正規分布です。適切な更新回数はデータによって変わります。
 
@@ -122,13 +161,88 @@ runs/my_artists-日時-ID/
 4. ComfyUI の一覧を更新し、Kromoss v3 のワークフローの正のプロンプトに CLIP Text Encode (Kromoss Artists) を使います。絵柄ノードで新しいファイルを選択し、下段で @my_style を指定します。候補に出ない場合は一覧の更新後にワークフローを開き直してください。
 5. 同じプロンプト、シード、設定で、絵柄欄が空の場合と強度 1.0 の場合を比べます。違う題材でも絵柄が反映されるか確かめてから保存段階を選びます。
 
+![絵柄テーブル画面。上段から単独で書き出し、下段で既存テーブルを選んで結合できます](docs/images/export.svg)
+
 公式版の重みを含む結合ファイルでは、公式の CC BY-NC 4.0 の条件を確認してください。個人用テーブルは公式版を結合せず単独で使えます。
+
+## 更新方法
+
+学習を終了して GUI を閉じ、`update.bat` を開いて `Y` を押します。`Already up to date.` はすでに最新版、`Update complete.` は更新完了です。依存パッケージが変更されたときは、更新後に `install.bat` を再実行します。
+
+- Git 版はこのリポジトリの `main` を早送りできる場合に更新します。ZIP 版は最初の更新時に、公式の配布内容と一致する版を探して Git の履歴を接続します。
+- 編集したソースがある場合や元の ZIP を特定できない場合は更新を中止します。変更を残したまま使いたいときは、新しい ZIP を別フォルダに展開してください。
+- `runs`、`cache`、`settings.local.json`、`.venv`、`sd-scripts` は本体の更新対象外です。大切な重みは別の場所にも保管してください。
+
+## 困ったとき
+
+| 状況 | 対処 |
+| --- | --- |
+| Git / Python が見つからない | Git for Windows と Python 3.11（64 ビット）を入れ、`py` または `python` が使える状態で `install.bat` を開き直します。 |
+| `No module named tkinter` | Python インストーラーの「Modify」で「Tcl/Tk and IDLE」を追加します。 |
+| `KAT_PYTHON or KAT_SD_SCRIPTS is set` | 既存環境を使うときは `start.bat` で起動します。専用環境を作りたい場合は、その環境変数を指定していない状態で `install.bat` を実行します。 |
+| 違うモデルのパスが表示される | 「03 モデル」で「モデルのパスを初期値に戻す」を押すか、「参照」で選び直します。保存済みの GUI 設定が優先されます。 |
+| Tokenizer が見つからない | [手動インストール](#手動インストール) の取得コマンドを実行し、`tokenizer.json` と `tokenizer_config.json` が入ったフォルダを指定します。 |
+| CUDA のメモリ不足 | 他の生成モデルを解放し、解像度 512、同時処理 1 枚、「勾配チェックポイントを使う」をオンにします。DiT は GPU に常駐します。 |
+| `@ooo` が候補に出ない | ファイルの保存先とノードの選択を確認します。ComfyUI の一覧を更新し、ワークフローを開き直します。ノードを新しく入れた場合は再起動とブラウザの再読み込みも必要です。 |
+
+学習中のエラーは「04 学習モニター」→「ログをコピー」で確認できます。共有前にユーザー名やパスを確認してください。
+
+### 任意の CPU 確認
+
+`Check_CPU.cmd` を実行すると、疑似入力の勾配、保存、再開、結合を確認します。sd-scripts と依存パッケージが必要です。ComfyUI ノードがある場合は辞書の読み込みとベクトル挿入も確認します。`PASS` は実施した項目の成功、`SKIP` は省略した項目です。GPU での学習や実際の生成結果は確認しません。
+
+## 既存環境を使う場合
+
+MOSS 対応の sd-scripts v0.13.1 と必要なパッケージを導入済みなら、次の例のパスを自分の環境に合わせます。変更したいものだけ指定してください。PowerShell で設定した値は **そのウィンドウから起動した場合** に有効です。`Check_CPU.cmd` も同じウィンドウで `.\Check_CPU.cmd` と実行します。
+
+~~~powershell
+$env:KAT_COMFYUI = "D:\ComfyUI"
+$env:KAT_PYTHON = "D:\sd-scripts\.venv\Scripts\python.exe"
+$env:KAT_SD_SCRIPTS = "D:\sd-scripts"
+$env:KAT_TOKENIZER = "D:\models\tokenizer"
+.\start.bat
+~~~
+
+| 任意の環境変数 | 内容 | 未指定時 |
+| --- | --- | --- |
+| KAT_COMFYUI | ComfyUI のルート | ../ComfyUI |
+| KAT_PYTHON | 既存の Python 実行ファイル | .venv/Scripts/python.exe |
+| KAT_SD_SCRIPTS | library を含む sd-scripts のルート | ./sd-scripts |
+| KAT_TOKENIZER | tokenizer.json と tokenizer_config.json があるフォルダ | ./models/tokenizer または Hugging Face のキャッシュ |
+
+## 手動インストール
+
+本体を Git で取得したい場合は、配置先で PowerShell を開き、次を実行します。続いて `.\install.bat` を実行するか、下記の手順で手動構築します。
+
+~~~powershell
+git clone https://github.com/oron1208/KromossArtistTrainer.git
+Set-Location .\KromossArtistTrainer
+~~~
+
+以下は `install.bat` を使わずに新規構築する手順です。Python Launcher を入れていない場合は `py -3.11` を `python` に読み替えます。sd-scripts の requirements.txt はカレントディレクトリをインストール対象に含むため、sd-scripts の中で実行します。
+
+~~~powershell
+git clone --depth 1 --branch v0.13.1 https://github.com/kohya-ss/sd-scripts.git sd-scripts
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+Push-Location .\sd-scripts
+..\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Pop-Location
+.\.venv\Scripts\python.exe -m pip install Pillow
+~~~
+
+トークナイザーがない場合は、[MOSS-Image-Base の tokenizer フォルダ](https://huggingface.co/OpenMOSS-Team/MOSS-Image-Base/tree/main/tokenizer) だけを以下のコマンドで取得できます。
+
+~~~powershell
+.\.venv\Scripts\hf.exe download OpenMOSS-Team/MOSS-Image-Base --include "tokenizer/*" --local-dir .\models
+~~~
 
 ## 環境と実装
 
 sd-scripts と、CPU 確認時に見つかったカスタムノードの Python コードを直接読み込むため、信頼するフォルダを指定してください。作業用の設定、画像、重み、キャッシュ、実行ログは公開用のファイルに含めないでください。
 
-単一 CUDA GPU とネイティブ BF16、既存の Qwen3.5-9B int8_convrot、FLUX.2 VAE、Kromoss v3 BF16、ローカル tokenizer を想定します。Tokenizer が見つからないときは tokenizer.json と tokenizer_config.json を含むフォルダを選びます。モデルや依存パッケージの自動取得はしません。VRAM が不足した場合は他の画像生成モデルを解放し、512、同時処理 1 枚、再計算オンで試してください。DiT は GPU に常駐します。
+単一 CUDA GPU とネイティブ BF16、既存の Qwen3.5-9B int8_convrot、FLUX.2 VAE、Kromoss v3 BF16、ローカル tokenizer を想定します。Tokenizer が見つからないときは tokenizer.json と tokenizer_config.json を含むフォルダを選びます。学習時のモデルや依存パッケージの自動取得はありません。
 
 Qwen の出力の先頭に絵柄 1 件につき 4,096 次元の学習可能なベクトルを 1 行追加し、マスクも 1 列増やします。凍結した DiT の出力と noise − latent の平均二乗誤差を絵柄別に計算し、合算して Adam で絵柄の行だけ更新します。保存形式は FP32 の weight、vocab_json、vocab_sha256 です。
 
@@ -151,7 +265,7 @@ CLI の Ctrl+C は次の安全な境界で保存して終了します。設定 J
 
 Copyright 2026 oron1208
 
-このリポジトリのコードと説明書は [Apache License 2.0](LICENSE) で公開します。別途入手するモデル、カスタムノード、データセットなどの条件は各配布元で確認してください。[lodestones の公開済み絵柄テーブル](https://huggingface.co/lodestones/kromoss-artist-embeddings) は CC BY-NC 4.0 です。
+このリポジトリのコード、説明書、[OOO のサンプル重み](samples/README.md) は [Apache License 2.0](LICENSE) で公開します。別途入手するモデル、カスタムノード、データセットなどの条件は各配布元で確認してください。[lodestones の公開済み絵柄テーブル](https://huggingface.co/lodestones/kromoss-artist-embeddings) は CC BY-NC 4.0 です。
 
 ## 参考資料
 

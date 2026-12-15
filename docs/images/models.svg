@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1188" height="590" viewBox="0 0 1188 590" role="img" aria-label="モデル / Models"><title>モデル / Models</title>
+<g font-family="Segoe UI, Yu Gothic UI, Meiryo, Noto Sans CJK JP, sans-serif">
+<rect x="0" y="0" width="1188" height="590" rx="14" fill="#f3f6f6" stroke="none"/>
+<rect x="0" y="0" width="234" height="590" rx="14" fill="#142d30" stroke="none"/>
+<rect x="204" y="0" width="30" height="590" rx="0" fill="#142d30" stroke="none"/>
+<path fill="#447c70" d="M25 60h9l8-30h-9z"/><path fill="#64bb9f" d="M38 60h9l7-26h-9z"/><path fill="#a1edce" d="M51 60h9l6-22h-9z"/>
+<text x="78" y="57" font-size="27" fill="#ffffff" font-weight="700" text-anchor="start">Kromoss</text>
+<text x="27" y="92" font-size="15" fill="#a1edce" font-weight="650" text-anchor="start">ARTIST   /   TRAINER</text>
+<text x="270" y="54" font-size="28" fill="#143135" font-weight="700" text-anchor="start">モデル</text>
+<text x="1148" y="53" font-size="21" fill="#496669" font-weight="600" text-anchor="end">Models</text>
+<text x="28" y="556" font-size="15" fill="#a1edce" font-weight="600" text-anchor="start">操作図  /  UI GUIDE</text>
+<text x="28" y="167" font-size="17" fill="#adc4c5" font-weight="600" text-anchor="start">01</text>
+<text x="68" y="168" font-size="18" fill="#d5e7e7" font-weight="650" text-anchor="start">データセット</text>
+<text x="28" y="228" font-size="17" fill="#adc4c5" font-weight="600" text-anchor="start">02</text>
+<text x="68" y="229" font-size="18" fill="#d5e7e7" font-weight="650" text-anchor="start">学習設定</text>
+<rect x="12" y="256" width="210" height="52" rx="7" fill="#26514d" stroke="none"/>
+<text x="28" y="289" font-size="17" fill="#a1edce" font-weight="600" text-anchor="start">03</text>
+<text x="68" y="290" font-size="18" fill="#a1edce" font-weight="650" text-anchor="start">モデル</text>
+<text x="28" y="350" font-size="17" fill="#adc4c5" font-weight="600" text-anchor="start">04</text>
+<text x="68" y="351" font-size="18" fill="#d5e7e7" font-weight="650" text-anchor="start">学習モニター</text>
+<text x="28" y="411" font-size="17" fill="#adc4c5" font-weight="600" text-anchor="start">05</text>
+<text x="68" y="412" font-size="18" fill="#d5e7e7" font-weight="650" text-anchor="start">絵柄テーブル</text>
+<rect x="262" y="82" width="897" height="292" rx="12" fill="#ffffff" stroke="#d7e4e3"/>
+<circle cx="303" cy="117" r="16" fill="#086856"/><text x="303" y="123" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">1</text><text x="340" y="125" font-size="21" fill="#143135" font-weight="700" text-anchor="start">モデル 3 点を選択</text><text x="1128" y="125" font-size="17" fill="#496669" font-weight="500" text-anchor="end">Browse for three model files</text>
+<text x="340" y="177" font-size="18" fill="#143135" font-weight="650" text-anchor="start">DiT</text><rect x="500" y="149" width="528" height="44" rx="6" fill="#f8fbfb" stroke="#d7e4e3"/><text x="514" y="177" font-size="18" fill="#143135" font-weight="500" text-anchor="start">kromoss_bf16_OPD-priming.safetensors</text><rect x="1038" y="149" width="92" height="44" rx="6" fill="#ebf2f2" stroke="none"/><text x="1084" y="178" font-size="18" fill="#143135" font-weight="650" text-anchor="middle">参照</text>
+<text x="340" y="242" font-size="18" fill="#143135" font-weight="650" text-anchor="start">Qwen3.5</text><rect x="500" y="214" width="528" height="44" rx="6" fill="#f8fbfb" stroke="#d7e4e3"/><text x="514" y="242" font-size="18" fill="#143135" font-weight="500" text-anchor="start">qwen3.5_9b_int8_convrot.safetensors</text><rect x="1038" y="214" width="92" height="44" rx="6" fill="#ebf2f2" stroke="none"/><text x="1084" y="243" font-size="18" fill="#143135" font-weight="650" text-anchor="middle">参照</text>
+<text x="340" y="307" font-size="18" fill="#143135" font-weight="650" text-anchor="start">FLUX.2 VAE</text><rect x="500" y="279" width="528" height="44" rx="6" fill="#f8fbfb" stroke="#d7e4e3"/><text x="514" y="307" font-size="18" fill="#143135" font-weight="500" text-anchor="start">flux2-vae.safetensors</text><rect x="1038" y="279" width="92" height="44" rx="6" fill="#ebf2f2" stroke="none"/><text x="1084" y="308" font-size="18" fill="#143135" font-weight="650" text-anchor="middle">参照</text>
+<rect x="262" y="393" width="897" height="171" rx="12" fill="#ffffff" stroke="#d7e4e3"/>
+<circle cx="303" cy="425" r="16" fill="#086856"/><text x="303" y="431" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">2</text><text x="340" y="433" font-size="21" fill="#143135" font-weight="700" text-anchor="start">自動で入ったフォルダを確認</text><text x="1128" y="433" font-size="17" fill="#496669" font-weight="500" text-anchor="end">Check the detected folders</text>
+<text x="340" y="477" font-size="18" fill="#143135" font-weight="650" text-anchor="start">Tokenizer</text><rect x="500" y="449" width="528" height="44" rx="6" fill="#f8fbfb" stroke="#d7e4e3"/><text x="514" y="477" font-size="18" fill="#143135" font-weight="500" text-anchor="start">… / tokenizer</text><rect x="1038" y="449" width="92" height="44" rx="6" fill="#ebf2f2" stroke="none"/><text x="1084" y="478" font-size="18" fill="#143135" font-weight="650" text-anchor="middle">参照</text>
+<text x="340" y="534" font-size="18" fill="#143135" font-weight="650" text-anchor="start">sd-scripts</text><rect x="500" y="506" width="528" height="44" rx="6" fill="#f8fbfb" stroke="#d7e4e3"/><text x="514" y="534" font-size="18" fill="#143135" font-weight="500" text-anchor="start">… / sd-scripts</text><rect x="1038" y="506" width="92" height="44" rx="6" fill="#ebf2f2" stroke="none"/><text x="1084" y="535" font-size="18" fill="#143135" font-weight="650" text-anchor="middle">参照</text>
+</g></svg>

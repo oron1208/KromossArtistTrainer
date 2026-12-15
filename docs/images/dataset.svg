@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1188" height="590" viewBox="0 0 1188 590" role="img" aria-label="データセット / Dataset"><title>データセット / Dataset</title>
+<g font-family="Segoe UI, Yu Gothic UI, Meiryo, Noto Sans CJK JP, sans-serif">
+<rect x="0" y="0" width="1188" height="590" rx="14" fill="#f3f6f6" stroke="none"/>
+<rect x="0" y="0" width="234" height="590" rx="14" fill="#142d30" stroke="none"/>
+<rect x="204" y="0" width="30" height="590" rx="0" fill="#142d30" stroke="none"/>
+<path fill="#447c70" d="M25 60h9l8-30h-9z"/><path fill="#64bb9f" d="M38 60h9l7-26h-9z"/><path fill="#a1edce" d="M51 60h9l6-22h-9z"/>
+<text x="78" y="57" font-size="27" fill="#ffffff" font-weight="700" text-anchor="start">Kromoss</text>
+<text x="27" y="92" font-size="15" fill="#a1edce" font-weight="650" text-anchor="start">ARTIST   /   TRAINER</text>
+<text x="270" y="54" font-size="28" fill="#143135" font-weight="700" text-anchor="start">データセット</text>
+<text x="1148" y="53" font-size="21" fill="#496669" font-weight="600" text-anchor="end">Dataset</text>
+<text x="28" y="556" font-size="15" fill="#a1edce" font-weight="600" text-anchor="start">操作図  /  UI GUIDE</text>
+<rect x="12" y="134" width="210" height="52" rx="7" fill="#26514d" stroke="none"/>
+<text x="28" y="167" font-size="17" fill="#a1edce" font-weight="600" text-anchor="start">01</text>
+<text x="68" y="168" font-size="18" fill="#a1edce" font-weight="650" text-anchor="start">データセット</text>
+<text x="28" y="228" font-size="17" fill="#adc4c5" font-weight="600" text-anchor="start">02</text>
+<text x="68" y="229" font-size="18" fill="#d5e7e7" font-weight="650" text-anchor="start">学習設定</text>
+<text x="28" y="289" font-size="17" fill="#adc4c5" font-weight="600" text-anchor="start">03</text>
+<text x="68" y="290" font-size="18" fill="#d5e7e7" font-weight="650" text-anchor="start">モデル</text>
+<text x="28" y="350" font-size="17" fill="#adc4c5" font-weight="600" text-anchor="start">04</text>
+<text x="68" y="351" font-size="18" fill="#d5e7e7" font-weight="650" text-anchor="start">学習モニター</text>
+<text x="28" y="411" font-size="17" fill="#adc4c5" font-weight="600" text-anchor="start">05</text>
+<text x="68" y="412" font-size="18" fill="#d5e7e7" font-weight="650" text-anchor="start">絵柄テーブル</text>
+<rect x="262" y="82" width="897" height="242" rx="12" fill="#ffffff" stroke="#d7e4e3"/>
+<circle cx="303" cy="117" r="16" fill="#086856"/><text x="303" y="123" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">1</text><text x="340" y="125" font-size="21" fill="#143135" font-weight="700" text-anchor="start">学習画像</text><text x="1128" y="125" font-size="17" fill="#496669" font-weight="500" text-anchor="end">Choose a folder and name the style</text>
+<text x="340" y="174" font-size="18" fill="#143135" font-weight="650" text-anchor="start">画像フォルダ</text><rect x="500" y="146" width="528" height="44" rx="6" fill="#f8fbfb" stroke="#d7e4e3"/><text x="514" y="174" font-size="18" fill="#143135" font-weight="500" text-anchor="start">D: / Art / Sketches</text><rect x="1038" y="146" width="92" height="44" rx="6" fill="#ebf2f2" stroke="none"/><text x="1084" y="175" font-size="18" fill="#143135" font-weight="650" text-anchor="middle">参照</text>
+<text x="340" y="238" font-size="18" fill="#143135" font-weight="650" text-anchor="start">直下の画像に付ける絵柄名</text>
+<rect x="340" y="252" width="350" height="44" rx="6" fill="#f8fbfb" stroke="#d7e4e3"/><text x="354" y="280" font-size="18" fill="#143135" font-weight="500" text-anchor="start">my_style</text>
+<text x="716" y="238" font-size="18" fill="#143135" font-weight="650" text-anchor="start">同名の .txt がないときの説明</text>
+<rect x="716" y="252" width="414" height="44" rx="6" fill="#f8fbfb" stroke="#d7e4e3"/><text x="730" y="280" font-size="18" fill="#143135" font-weight="500" text-anchor="start">an illustration</text>
+<rect x="262" y="343" width="897" height="221" rx="12" fill="#ffffff" stroke="#d7e4e3"/>
+<circle cx="303" cy="377" r="16" fill="#086856"/><text x="303" y="383" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">2</text><text x="340" y="385" font-size="21" fill="#143135" font-weight="700" text-anchor="start">絵柄の一覧</text><text x="1128" y="385" font-size="17" fill="#496669" font-weight="500" text-anchor="end">Refresh and check the count</text>
+<text x="340" y="432" font-size="18" fill="#496669" font-weight="500" text-anchor="start">1 絵柄    /    4 枚    /    説明なし 0 枚</text>
+<rect x="977" y="400" width="153" height="44" rx="6" fill="#086856" stroke="none"/><text x="1053.5" y="429" font-size="18" fill="#ffffff" font-weight="650" text-anchor="middle">一覧を更新</text>
+<rect x="340" y="460" width="790" height="40" rx="3" fill="#ebf2f2" stroke="none"/>
+<text x="360" y="486" font-size="17" fill="#496669" font-weight="650" text-anchor="start">ComfyUI の名前</text>
+<text x="855" y="486" font-size="17" fill="#496669" font-weight="650" text-anchor="start">画像</text>
+<text x="990" y="486" font-size="17" fill="#496669" font-weight="650" text-anchor="start">説明なし</text>
+<text x="360" y="535" font-size="20" fill="#086856" font-weight="700" text-anchor="start">@my_style</text>
+<text x="868" y="535" font-size="19" fill="#143135" font-weight="500" text-anchor="start">4</text>
+<text x="1020" y="535" font-size="19" fill="#143135" font-weight="500" text-anchor="start">0</text>
+</g></svg>

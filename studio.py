@@ -11,11 +11,11 @@ import sys
 import threading
 import time
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox, simpledialog, ttk
 import traceback
 
 from settings import (HOME, LAST, EMBEDDINGS, defaults, parse, read_config, save_json,
-                      check_paths, FIELDS)
+                      check_paths, FIELDS, LIMITS)
 from trainer import PREFIX, resolve_resume
 from tables import inspect_table, merge_tables, export_table, name_key
 
@@ -299,6 +299,18 @@ class Studio(tk.Tk):
         pick_row(p, "出力フォルダ", self.vars["output"], True)
         self.fields(p, [("name", "ファイル名の先頭", None)])
 
+    def choose_steps(self):
+        lower, upper = LIMITS["steps"]
+        count = simpledialog.askinteger(
+            "更新回数を手動入力",
+            f"絵柄ごとの更新回数（{lower:,} ～ {upper:,} 回、カンマなし）\n"
+            "保存間隔とプレビュー間隔はそのまま使います。",
+            parent=self, initialvalue=self.vars["steps"].get(),
+            minvalue=lower, maxvalue=upper,
+        )
+        if count is not None:
+            self.vars["steps"].set(str(count))
+
     def train_view(self, page):
         p = panel(page, "学習プラン", "1 更新で全絵柄から 1 枚ずつ使用します。同時処理枚数は同じ縦横サイズでまとめられる上限です。")
         row = frame(p)
@@ -308,6 +320,7 @@ class Studio(tk.Tk):
                                             ("長時間  ·  20,000 回", 20000, 1000, 0)):
             button(row, title, lambda n=steps, s=save, p=preview:
                    self.set_values(dict(steps=n, save_every=s, preview_every=p))).pack(side="left", padx=(0, 6))
+        button(row, "手動入力…", self.choose_steps, "ghost").pack(side="left")
         self.fields(p, [("resolution", "解像度の目安", (512, 768, 1024)), "steps", "batch", "save_every"])
         self.fields(p, ["lr", ("schedule", "学習率の変化", ("wsd", "constant")), "seed", "max_grad"])
         label(p, "wsd は最後の 10% で減衰。勾配上限 0 は制限なし、保存間隔 0 でも最終結果は保存します。",
