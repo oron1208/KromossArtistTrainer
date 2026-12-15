@@ -4,9 +4,11 @@
 
 Train a style on your own artwork and call it by name in ComfyUI, for example `@my_style`. Each folder becomes one 4,096-dimensional embedding. You can export your styles together in a `.safetensors` table or merge them with an existing table. The Kromoss v3 DiT, Qwen3.5 text encoder and FLUX.2 VAE stay frozen.
 
-**Experimental Windows release.** The examples come from the author's own setup. The complete training and generation workflow on a fresh installation still needs verification. Start with a few images. The desktop interface is in Japanese, so this guide pairs labels with English translations. You can use the included installer without the kohya_ss WebUI.
+**Experimental Windows release.** The examples come from the author's own setup. The complete training and generation workflow on a fresh installation still needs verification. Start with a few images. The desktop interface is in Japanese, so this guide pairs labels with English translations.
 
-Special thanks to **kohya and everyone who contributes to [sd-scripts](https://github.com/kohya-ss/sd-scripts)**. Their work on MOSS-Image makes this trainer possible. We use [v0.13.1](https://github.com/kohya-ss/sd-scripts/tree/v0.13.1) to load the MOSS model, encode captions with Qwen, process images with the VAE and sample previews. This project independently implements the desktop interface and the training loop for artist embeddings.
+**The trainer imports Python modules directly from [kohya-ss/sd-scripts v0.13.1](https://github.com/kohya-ss/sd-scripts/tree/v0.13.1).** This project provides its own desktop GUI and training loop for artist embeddings. Run `install.bat` to set up sd-scripts and a dedicated Python environment.
+
+Special thanks to **kohya and everyone who contributes to [sd-scripts](https://github.com/kohya-ss/sd-scripts)**. Their work on MOSS-Image makes this trainer possible. We use their code to load the MOSS model, encode captions with Qwen, process images with the VAE and generate previews.
 
 This project was inspired by [Clybius's post on X](https://x.com/Clybius/status/2132329883338699249) about training multiple styles on MOSS-Image with [Lode's embedding method](https://huggingface.co/lodestones/kromoss-artist-embeddings). Thank you both for sharing your work.
 
